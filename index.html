@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroScan AI - Brain Tumor Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d9ff;
+            --secondary: #ff006e;
+            --dark: #0a0e27;
+            --darker: #050714;
+            --light: #e0f4ff;
+            --success: #00ff88;
+            --warning: #ffb800;
+            --neural-glow: rgba(0, 217, 255, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--darker);
+            color: var(--light);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Neural Network Background Animation */
+        .neural-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .neural-node {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary);
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        .neural-connection {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            transform-origin: left center;
+            animation: flow 4s infinite linear;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        @keyframes flow {
+            0% { opacity: 0; transform: scaleX(0); }
+            50% { opacity: 1; }
+            100% { opacity: 0; transform: scaleX(1); }
+        }
+
+        /* Login Page */
+        .login-container {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .login-box {
+            background: rgba(10, 14, 39, 0.9);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 450px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 217, 255, 0.1);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+        }
+
+        .logo p {
+            font-size: 0.75rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            opacity: 0.8;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            border-radius: 10px;
+            color: var(--light);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 217, 255, 0.1);
+            box-shadow: 0 0 20px var(--neural-glow);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .login-btn:hover::before {
+            left: 100%;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.4);
+        }
+
+        /* Main App */
+        .app-container {
+            display: none;
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        .app-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-badge {
+            padding: 0.5rem 1rem;
+            background: rgba(0, 217, 255, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid var(--secondary);
+            border-radius: 20px;
+            color: var(--secondary);
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .scan-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .upload-section, .results-section {
+            background: rgba(10, 14, 39, 0.9);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(0, 217, 255, 0.3);
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(0, 217, 255, 0.05);
+        }
+
+        .upload-area.dragging {
+            border-color: var(--primary);
+            background: rgba(0, 217, 255, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.6;
+        }
+
+        .mri-preview {
+            margin-top: 1.5rem;
+            border-radius: 10px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .mri-preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 217, 255, 0.3);
+        }
+
+        .scan-btn {
+            margin-top: 1.5rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .scan-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.4);
+        }
+
+        .scan-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Analysis Animation */
+        .analyzing {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .brain-scan-animation {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 2rem;
+            position: relative;
+        }
+
+        .scan-ring {
+            position: absolute;
+            border: 3px solid transparent;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: rotate 2s linear infinite;
+        }
+
+        .scan-ring:nth-child(1) {
+            width: 200px;
+            height: 200px;
+            top: 0;
+            left: 0;
+        }
+
+        .scan-ring:nth-child(2) {
+            width: 150px;
+            height: 150px;
+            top: 25px;
+            left: 25px;
+            border-top-color: var(--secondary);
+            animation-duration: 1.5s;
+            animation-direction: reverse;
+        }
+
+        .scan-ring:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            top: 50px;
+            left: 50px;
+            border-top-color: var(--success);
+            animation-duration: 1s;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .analysis-text {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 217, 255, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            animation: progress 3s ease-in-out;
+        }
+
+        @keyframes progress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        /* Results Display */
+        .results-display {
+            display: none;
+        }
+
+        .result-card {
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .result-value.positive {
+            color: var(--warning);
+        }
+
+        .result-value.negative {
+            color: var(--success);
+        }
+
+        .confidence-meter {
+            margin-top: 1rem;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(0, 217, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--warning), var(--secondary));
+            border-radius: 10px;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .heatmap {
+            margin-top: 1.5rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .heatmap img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .recommendation {
+            background: rgba(255, 184, 0, 0.1);
+            border-left: 4px solid var(--warning);
+            padding: 1rem;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 968px) {
+            .scan-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .login-box {
+                padding: 2rem;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Neural Network Background -->
+    <div class="neural-bg" id="neuralBg"></div>
+
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <div class="logo">
+                <h1>NeuroScan AI</h1>
+                <p>Advanced Brain Tumor Detection</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="login-btn">
+                    <span>Access System</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-container" id="appPage">
+        <div class="app-header">
+            <div class="app-title">NeuroScan AI</div>
+            <div class="user-info">
+                <div class="user-badge">Dr. <span id="loggedUser"></span></div>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+
+        <div class="scan-container">
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <h2 class="section-title">Upload MRI Scan</h2>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">🧠</div>
+                    <p style="margin-bottom: 0.5rem;">Drag & drop MRI scan here</p>
+                    <p style="font-size: 0.85rem; opacity: 0.7;">or click to browse</p>
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                </div>
+                <div class="mri-preview" id="mriPreview">
+                    <img id="previewImage" src="" alt="MRI Preview">
+                </div>
+                <button class="scan-btn" id="scanBtn">Analyze Scan</button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <h2 class="section-title">Analysis Results</h2>
+                
+                <!-- Initial State -->
+                <div id="initialState">
+                    <p style="text-align: center; opacity: 0.5; padding: 4rem 2rem;">
+                        Upload an MRI scan to begin analysis
+                    </p>
+                </div>
+
+                <!-- Analyzing Animation -->
+                <div class="analyzing" id="analyzingState">
+                    <div class="brain-scan-animation">
+                        <div class="scan-ring"></div>
+                        <div class="scan-ring"></div>
+                        <div class="scan-ring"></div>
+                    </div>
+                    <div class="analysis-text">Analyzing MRI Scan...</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <p style="margin-top: 1rem; opacity: 0.7; font-size: 0.85rem;">
+                        Running neural network detection model
+                    </p>
+                </div>
+
+                <!-- Results Display -->
+                <div class="results-display" id="resultsDisplay">
+                    <div class="result-card">
+                        <div class="result-label">Detection Status</div>
+                        <div class="result-value" id="detectionStatus">No Tumor Detected</div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-label">Confidence Level</div>
+                        <div class="confidence-meter">
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" id="confidenceFill" style="width: 0%">
+                                    <span id="confidenceText">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-label">Analysis Details</div>
+                        <p id="analysisDetails" style="margin-top: 0.5rem; line-height: 1.6; font-size: 0.9rem;">
+                            The AI model has processed the MRI scan using deep learning algorithms.
+                        </p>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-label">Recommendation</div>
+                        <div class="recommendation" id="recommendation">
+                            Analysis complete. Consult with a medical professional for clinical interpretation.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Neural Network Background Animation
+        function createNeuralBackground() {
+            const bg = document.getElementById('neuralBg');
+            const nodeCount = 30;
+            const nodes = [];
+
+            // Create nodes
+            for (let i = 0; i < nodeCount; i++) {
+                const node = document.createElement('div');
+                node.className = 'neural-node';
+                node.style.left = Math.random() * 100 + '%';
+                node.style.top = Math.random() * 100 + '%';
+                node.style.animationDelay = Math.random() * 3 + 's';
+                bg.appendChild(node);
+                nodes.push({
+                    element: node,
+                    x: parseFloat(node.style.left),
+                    y: parseFloat(node.style.top)
+                });
+            }
+
+            // Create connections
+            for (let i = 0; i < nodeCount; i++) {
+                for (let j = i + 1; j < nodeCount; j++) {
+                    const distance = Math.sqrt(
+                        Math.pow(nodes[i].x - nodes[j].x, 2) +
+                        Math.pow(nodes[i].y - nodes[j].y, 2)
+                    );
+
+                    if (distance < 25) {
+                        const connection = document.createElement('div');
+                        connection.className = 'neural-connection';
+                        const angle = Math.atan2(
+                            nodes[j].y - nodes[i].y,
+                            nodes[j].x - nodes[i].x
+                        ) * 180 / Math.PI;
+                        connection.style.width = distance + 'vw';
+                        connection.style.left = nodes[i].x + '%';
+                        connection.style.top = nodes[i].y + '%';
+                        connection.style.transform = `rotate(${angle}deg)`;
+                        connection.style.animationDelay = Math.random() * 4 + 's';
+                        bg.appendChild(connection);
+                    }
+                }
+            }
+        }
+
+        // Login Functionality
+        const loginForm = document.getElementById('loginForm');
+        const loginPage = document.getElementById('loginPage');
+        const appPage = document.getElementById('appPage');
+        const loggedUserSpan = document.getElementById('loggedUser');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            loginPage.style.display = 'none';
+            appPage.style.display = 'block';
+            loggedUserSpan.textContent = username;
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            appPage.style.display = 'none';
+            loginPage.style.display = 'flex';
+            document.getElementById('loginForm').reset();
+        });
+
+        // File Upload Functionality
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const mriPreview = document.getElementById('mriPreview');
+        const previewImage = document.getElementById('previewImage');
+        const scanBtn = document.getElementById('scanBtn');
+
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragging');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragging');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragging');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleFile(file);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        });
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                mriPreview.style.display = 'block';
+                scanBtn.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Analysis Functionality
+        const initialState = document.getElementById('initialState');
+        const analyzingState = document.getElementById('analyzingState');
+        const resultsDisplay = document.getElementById('resultsDisplay');
+        const detectionStatus = document.getElementById('detectionStatus');
+        const confidenceFill = document.getElementById('confidenceFill');
+        const confidenceText = document.getElementById('confidenceText');
+        const analysisDetails = document.getElementById('analysisDetails');
+        const recommendation = document.getElementById('recommendation');
+
+        scanBtn.addEventListener('click', () => {
+            scanBtn.classList.add('disabled');
+            scanBtn.textContent = 'Analyzing...';
+            
+            // Hide initial state, show analyzing
+            initialState.classList.add('hidden');
+            analyzingState.style.display = 'block';
+            resultsDisplay.style.display = 'none';
+
+            // Simulate analysis
+            setTimeout(() => {
+                const results = simulateAnalysis();
+                displayResults(results);
+                
+                analyzingState.style.display = 'none';
+                resultsDisplay.style.display = 'block';
+                
+                scanBtn.classList.remove('disabled');
+                scanBtn.textContent = 'Analyze New Scan';
+            }, 3500);
+        });
+
+        function simulateAnalysis() {
+            // Randomly generate results for demo
+            const hasTumor = Math.random() > 0.6;
+            const confidence = hasTumor ? 
+                Math.floor(Math.random() * 20 + 75) : 
+                Math.floor(Math.random() * 15 + 85);
+            
+            return {
+                hasTumor,
+                confidence,
+                details: hasTumor ? 
+                    `Potential abnormality detected in the scan. The neural network has identified irregular tissue patterns consistent with a possible tumor. Location: ${['Frontal lobe', 'Temporal lobe', 'Parietal lobe', 'Occipital lobe'][Math.floor(Math.random() * 4)]}. Size: Approximately ${Math.floor(Math.random() * 20 + 10)}mm in diameter.` :
+                    'No significant abnormalities detected. The neural network analysis shows normal brain tissue patterns with no evidence of tumorous formations. All regions appear within normal parameters.',
+                recommendation: hasTumor ?
+                    '⚠️ URGENT: This scan requires immediate attention from a qualified neurologist or neurosurgeon. Schedule a comprehensive evaluation and follow-up imaging. Consider additional diagnostic procedures such as contrast-enhanced MRI or biopsy for definitive diagnosis.' :
+                    '✓ Regular follow-up recommended. Continue routine monitoring as prescribed by your healthcare provider. Maintain healthy lifestyle habits and attend scheduled check-ups.'
+            };
+        }
+
+        function displayResults(results) {
+            detectionStatus.textContent = results.hasTumor ? 'Tumor Detected' : 'No Tumor Detected';
+            detectionStatus.className = results.hasTumor ? 'result-value positive' : 'result-value negative';
+            
+            // Animate confidence bar
+            setTimeout(() => {
+                confidenceFill.style.width = results.confidence + '%';
+                confidenceText.textContent = results.confidence + '%';
+            }, 100);
+            
+            analysisDetails.textContent = results.details;
+            recommendation.textContent = results.recommendation;
+        }
+
+        // Initialize
+        createNeuralBackground();
+    </script>
+</body>
+</html>
